@@ -6,6 +6,7 @@ pkgdesc="Lightweight sidebar-only PDF viewer with page tools (GTK4 + Poppler)"
 arch=(x86_64)
 url="https://github.com/Jagan-Srinivasan/dank-pdf"
 license=(MIT)
+options=(!debug)  # no -debug split package in releases
 depends=(gtk4 poppler-glib)
 makedepends=(rust cargo)
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
