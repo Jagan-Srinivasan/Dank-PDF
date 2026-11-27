@@ -1,0 +1,22 @@
+[package]
+name = "dank-pdf"
+version = "0.2.0"
+edition = "2021"
+description = "Lightweight sidebar-only PDF viewer with page tools (GTK4 + Poppler)"
+license = "MIT"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.9", features = ["v4_10"] }
+cairo-rs = { version = "0.20", features = ["png"] }
+poppler = { package = "poppler-rs", version = "0.24" }
+lopdf = "0.34"
+async-channel = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

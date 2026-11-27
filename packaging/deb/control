@@ -1,0 +1,12 @@
+Package: dank-pdf
+Version: 0.2.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: libgtk-4-1, libpoppler-glib8t64 | libpoppler-glib8, libcairo2, shared-mime-info
+Maintainer: Jagan Srinivasan <jaganrmkcet@gmail.com>
+Homepage: https://github.com/Jagan-Srinivasan/dank-pdf
+Description: Lightweight sidebar-only PDF viewer with page tools
+ Tiny, top-bar-less PDF viewer for Hyprland / DankMaterialShell:
+ tile-rendered pages, sidebar tools, thumbnails and page extraction
+ (GTK4 + Poppler).

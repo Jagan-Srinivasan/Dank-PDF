@@ -1,0 +1,25 @@
+# Maintainer: Jagan Srinivasan <jaganrmkcet@gmail.com>
+pkgname=dank-pdf
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Lightweight sidebar-only PDF viewer with page tools (GTK4 + Poppler)"
+arch=(x86_64)
+url="https://github.com/Jagan-Srinivasan/dank-pdf"
+license=(MIT)
+depends=(gtk4 poppler-glib)
+makedepends=(rust cargo)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=(SKIP)
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --locked
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/dank-pdf "$pkgdir/usr/bin/dank-pdf"
+  install -Dm644 assets/io.dankpdf.Viewer.desktop "$pkgdir/usr/share/applications/io.dankpdf.Viewer.desktop"
+  install -Dm644 assets/io.dankpdf.Viewer.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.dankpdf.Viewer.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,141 @@
+name: Release
+
+# Publishes native packages (Arch, Debian, Fedora) to GitHub Releases.
+# Trigger: push a tag like v0.2.0 (must match the version in Cargo.toml).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  REPO_GH: Jagan-Srinivasan/dank-pdf
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      ver: ${{ steps.v.outputs.ver }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          VER="$(grep -m1 '^version' Cargo.toml | sed 's/version *= *"\(.*\)"/\1/')"
+          if [[ "${GITHUB_REF_NAME:-}" == v* && "${GITHUB_REF_NAME#v}" != "$VER" ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${VER}"
+            exit 1
+          fi
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+
+  arch:
+    runs-on: ubuntu-latest
+    needs: version
+    container:
+      image: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm git gtk4 poppler-glib rust pkgconf xz
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+      - name: Build Arch package
+        env:
+          VER: ${{ needs.version.outputs.ver }}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          sed -i "s/^pkgver=.*/pkgver=$VER/" packaging/arch/PKGBUILD
+          sed -i "s|^url=.*|url=\"https://github.com/$REPO_GH\"|" packaging/arch/PKGBUILD
+          mkdir -p /home/builder/build
+          cp -r packaging/arch/PKGBUILD /home/builder/build/
+          chown builder:builder /home/builder/build/PKGBUILD
+          chmod -R a+rwX "$GITHUB_WORKSPACE" /home/builder/build
+          su builder -c "cd /home/builder/build && makepkg -f --noconfirm --skipinteg"
+          cp /home/builder/build/*.pkg.tar.zst "$GITHUB_WORKSPACE/"
+      - name: Fix artifact ownership
+        if: always()
+        run: chown -R root:root "$GITHUB_WORKSPACE" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-package
+          path: "*.pkg.tar.zst"
+          if-no-files-found: error
+
+  deb:
+    runs-on: ubuntu-24.04
+    needs: version
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libgtk-4-dev libpoppler-glib-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build binary
+        run: cargo build --release --locked
+      - name: Build .deb
+        env:
+          VER: ${{ needs.version.outputs.ver }}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/usr/share/applications \
+                   pkg/usr/share/icons/hicolor/scalable/apps pkg/usr/share/licenses/dank-pdf
+          sed "s/^Version:.*/Version: $VER/" packaging/deb/control > pkg/DEBIAN/control
+          cp packaging/deb/postinst pkg/DEBIAN/postinst && chmod 755 pkg/DEBIAN/postinst
+          install -m755 target/release/dank-pdf pkg/usr/bin/dank-pdf
+          install -m644 assets/io.dankpdf.Viewer.desktop pkg/usr/share/applications/
+          install -m644 assets/io.dankpdf.Viewer.svg pkg/usr/share/icons/hicolor/scalable/apps/
+          install -m644 LICENSE pkg/usr/share/licenses/dank-pdf/LICENSE
+          dpkg-deb --build -Zxz pkg "dank-pdf_${VER}-1_amd64.deb"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-package
+          path: "*.deb"
+          if-no-files-found: error
+
+  fedora:
+    runs-on: ubuntu-latest
+    needs: version
+    container:
+      image: fedora:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          dnf install -y git rust cargo gtk4-devel poppler-glib-devel gcc rpm-build
+      - name: Build RPM
+        env:
+          VER: ${{ needs.version.outputs.ver }}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          sed -i "s/^Version:.*/Version: $VER/" packaging/rpm/dank-pdf.spec
+          mkdir -p ~/rpmbuild/{BUILD,SOURCES,SPECS,RPMS,SRPMS}
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" || true
+          tar --exclude=./target --exclude=./.git -czf ~/rpmbuild/SOURCES/dank-pdf-$VER.tar.gz .
+          cp packaging/rpm/dank-pdf.spec ~/rpmbuild/SPECS/
+          rpmbuild -bb ~/rpmbuild/SPECS/dank-pdf.spec
+          cp ~/rpmbuild/RPMS/x86_64/*.rpm "$GITHUB_WORKSPACE/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm-package
+          path: "*.rpm"
+          if-no-files-found: error
+
+  release:
+    runs-on: ubuntu-24.04
+    needs: [version, arch, deb, fedora]
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}

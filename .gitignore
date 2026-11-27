@@ -1,0 +1,8 @@
+/target
+*.deb
+*.rpm
+*.pkg.tar.zst
+*.tar.gz
+pkg/
+src_*_/
+nohup.out

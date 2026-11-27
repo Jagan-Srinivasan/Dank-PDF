@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Dank PDF
+GenericName=PDF Viewer
+Comment=Lightweight sidebar-only PDF viewer
+Exec=dank-pdf %F
+Icon=io.dankpdf.Viewer
+Terminal=false
+Categories=Office;Viewer;GTK;
+MimeType=application/pdf;
+StartupWMClass=io.dankpdf.Viewer
