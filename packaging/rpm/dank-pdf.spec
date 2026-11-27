@@ -1,5 +1,5 @@
 Name:           dank-pdf
-Version:        0.2.0
+Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Lightweight sidebar-only PDF viewer with page tools (GTK4 + Poppler)
 License:        MIT
@@ -37,5 +37,5 @@ install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}-%{version}/LICENSE
 %{_datadir}/icons/hicolor/scalable/apps/io.dankpdf.Viewer.svg
 
 %changelog
-* Thu Nov 27 2026 Jagan Srinivasan <jaganrmkcet@gmail.com> - 0.2.0-1
+* Fri Nov 27 2026 Jagan Srinivasan <jaganrmkcet@gmail.com> - 0.1.0-1
 - Initial package

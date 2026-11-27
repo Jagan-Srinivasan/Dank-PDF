@@ -1,6 +1,6 @@
 # Maintainer: Jagan Srinivasan <jaganrmkcet@gmail.com>
 pkgname=dank-pdf
-pkgver=0.2.0
+pkgver=0.1.0
 pkgrel=1
 pkgdesc="Lightweight sidebar-only PDF viewer with page tools (GTK4 + Poppler)"
 arch=(x86_64)
@@ -10,6 +10,14 @@ depends=(gtk4 poppler-glib)
 makedepends=(rust cargo)
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=(SKIP)
+
+# GitHub tag tarballs extract as "<repo>-<tag>" (Dank-PDF-0.2.0); normalize it.
+prepare() {
+  cd "$srcdir"
+  if [[ -d "Dank-PDF-$pkgver" && ! -d "$pkgname-$pkgver" ]]; then
+    mv "Dank-PDF-$pkgver" "$pkgname-$pkgver"
+  fi
+}
 
 build() {
   cd "$pkgname-$pkgver"
