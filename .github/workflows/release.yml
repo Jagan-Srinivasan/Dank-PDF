@@ -52,6 +52,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           sed -i "s/^pkgver=.*/pkgver=$VER/" packaging/arch/PKGBUILD
           sed -i "s|^url=.*|url=\"https://github.com/$REPO_GH\"|" packaging/arch/PKGBUILD
+          # Point the source at the actual pushed tag (e.g. v0.1) rather than v<pkgver>
+          sed -i "s|archive/refs/tags/v\$pkgver.tar.gz|archive/refs/tags/${GITHUB_REF_NAME}.tar.gz|" packaging/arch/PKGBUILD
           mkdir -p /home/builder/build
           cp -r packaging/arch/PKGBUILD /home/builder/build/
           chown builder:builder /home/builder/build/PKGBUILD
