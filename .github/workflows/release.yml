@@ -126,7 +126,8 @@ jobs:
           tar -czf ~/rpmbuild/SOURCES/dank-pdf-$VER.tar.gz -C "$STAGE" dank-pdf-$VER
           cp packaging/rpm/dank-pdf.spec ~/rpmbuild/SPECS/
           rpmbuild -bb ~/rpmbuild/SPECS/dank-pdf.spec
-          cp ~/rpmbuild/RPMS/x86_64/*.rpm "$GITHUB_WORKSPACE/"
+          # Only the installer RPM (dank-pdf-<ver>-*.rpm), never debug packages
+          find ~/rpmbuild/RPMS/x86_64 -name 'dank-pdf-[0-9]*.rpm' -exec cp {} "$GITHUB_WORKSPACE/" \;
       - uses: actions/upload-artifact@v4
         with:
           name: rpm-package
@@ -149,3 +150,34 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: ${{ contains(github.ref_name, '-') }}
+          body: |
+            ## Dank PDF
+
+            Tiny, top-bar-less PDF viewer for Hyprland / DankMaterialShell — tile-rendered pages,
+            sidebar tools, thumbnails with page removal/extraction, byte-bounded render cache.
+
+            ### Install
+
+            **Arch / CachyOS / EndeavourOS**
+            ```
+            sudo pacman -U dank-pdf-${{ needs.version.outputs.ver }}-1-x86_64.pkg.tar.zst
+            ```
+
+            **Debian / Ubuntu / Mint** (Ubuntu 24.04+, Debian 13+ — needs GTK4 ≥ 4.10)
+            ```
+            sudo apt install ./dank-pdf_${{ needs.version.outputs.ver }}-1_amd64.deb
+            ```
+
+            **Fedora / RHEL / openSUSE**
+            ```
+            sudo dnf install ./dank-pdf-${{ needs.version.outputs.ver }}-1.*.x86_64.rpm
+            ```
+
+            **Build from source**
+            ```
+            git clone https://github.com/Jagan-Srinivasan/Dank-PDF && cd Dank-PDF
+            ./install.sh
+            ```
+
+            Requires: GTK4 ≥ 4.10 and poppler-glib at runtime; rust/cargo + dev headers to build.
+            Run with: `dank-pdf file.pdf`

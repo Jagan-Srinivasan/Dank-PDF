@@ -1,10 +1,12 @@
 Name:           dank-pdf
-Version:        0.1.0
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Lightweight sidebar-only PDF viewer with page tools (GTK4 + Poppler)
 License:        MIT
 URL:            https://github.com/Jagan-Srinivasan/dank-pdf
 Source0:        %{name}-%{version}.tar.gz
+# No debuginfo/debugsource subpackages in releases
+%define debug_package %{nil}
 BuildRequires:  rust
 BuildRequires:  cargo
 BuildRequires:  gtk4-devel
@@ -36,5 +38,8 @@ install -Dm644 assets/io.dankpdf.Viewer.svg %{buildroot}%{_datadir}/icons/hicolo
 %{_datadir}/icons/hicolor/scalable/apps/io.dankpdf.Viewer.svg
 
 %changelog
+* Fri Nov 27 2026 Jagan Srinivasan <jaganrmkcet@gmail.com> - 0.2.0-1
+- Release packages without debug subpackages
+
 * Fri Nov 27 2026 Jagan Srinivasan <jaganrmkcet@gmail.com> - 0.1.0-1
 - Initial package

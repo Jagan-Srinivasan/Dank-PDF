@@ -1,6 +1,6 @@
 # Maintainer: Jagan Srinivasan <jaganrmkcet@gmail.com>
 pkgname=dank-pdf
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Lightweight sidebar-only PDF viewer with page tools (GTK4 + Poppler)"
 arch=(x86_64)
