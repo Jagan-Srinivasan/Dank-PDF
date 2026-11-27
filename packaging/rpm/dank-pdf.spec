@@ -28,7 +28,6 @@ cargo build --release --locked
 install -Dm755 target/release/dank-pdf %{buildroot}%{_bindir}/dank-pdf
 install -Dm644 assets/io.dankpdf.Viewer.desktop %{buildroot}%{_datadir}/applications/io.dankpdf.Viewer.desktop
 install -Dm644 assets/io.dankpdf.Viewer.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.dankpdf.Viewer.svg
-install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}-%{version}/LICENSE
 
 %files
 %license LICENSE

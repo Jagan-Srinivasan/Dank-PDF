@@ -11,11 +11,13 @@ makedepends=(rust cargo)
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=(SKIP)
 
-# GitHub tag tarballs extract as "<repo>-<tag>" (Dank-PDF-0.2.0); normalize it.
+# GitHub tag tarballs extract as "<repo>-<tag>" (e.g. Dank-PDF-0.1); normalize it.
 prepare() {
   cd "$srcdir"
-  if [[ -d "Dank-PDF-$pkgver" && ! -d "$pkgname-$pkgver" ]]; then
-    mv "Dank-PDF-$pkgver" "$pkgname-$pkgver"
+  if [[ ! -d "$pkgname-$pkgver" ]]; then
+    local dir
+    dir="$(find . -maxdepth 1 -mindepth 1 -type d | head -n1)"
+    [[ -n "$dir" ]] && mv "$dir" "$pkgname-$pkgver"
   fi
 }
 
